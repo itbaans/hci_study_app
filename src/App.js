@@ -10,15 +10,15 @@ import dagre from 'dagre';
 import 'reactflow/dist/style.css';
 
 import FlipNode from './FlipNode';
-// 1. IMPORT ALL DATA SETS
-// Note: Ensure these are exported from your data.js file
-import { 
-  pdf1Data, 
-  pdf2Data, 
-  pdf3Data, 
-  pdf4Data, // Ensure this exists in data.js or remove from import
-  pdf5Data, // Ensure this exists in data.js or remove from import
-  pdf6Data 
+// 1. IMPORT ALL DATA SETS - CloudNotes Categories
+import {
+  importantConceptsData,
+  fundamentalsData,
+  azureData,
+  infrastructureData,
+  microsoft365Data,
+  securityData,
+  sharepointData
 } from './data';
 
 // REGISTER CUSTOM NODE
@@ -29,25 +29,26 @@ const nodeWidth = 300; // Matches the wider FlipNode
 const nodeHeight = 200;
 
 // --- CONFIGURATION FOR TABS ---
-// This makes adding new notes easier in the future
+// CloudNotes study categories
 const TABS = [
-  { id: 1, label: '1. Design Rules', data: pdf1Data },
-  { id: 2, label: '2. Usability',    data: pdf2Data },
-  { id: 3, label: '3. Experiments',  data: pdf3Data },
-  { id: 4, label: '4. Ubicomp',      data: pdf4Data || [] }, // Fallback to empty [] if undefined
-  { id: 5, label: '5. AR / VR',      data: pdf5Data || [] },
-  { id: 6, label: '6. Emotion',      data: pdf6Data }
+  { id: 1, label: '⭐ Important', data: importantConceptsData },
+  { id: 2, label: '2. Fundamentals', data: fundamentalsData },
+  { id: 3, label: '3. Azure', data: azureData },
+  { id: 4, label: '4. Infrastructure', data: infrastructureData },
+  { id: 5, label: '5. Microsoft 365', data: microsoft365Data },
+  { id: 6, label: '6. Security', data: securityData },
+  { id: 7, label: '7. SharePoint', data: sharepointData }
 ];
 
 // HELPER: Recursively flatten data into Nodes/Edges
 const getElementsFromTree = (treeRoot, xOffset = 0) => {
   const nodes = [];
   const edges = [];
-  
+
   const traverse = (node, parentId = null) => {
     // Unique ID based on label + random string to prevent collisions
     const id = `${node.label.replace(/\s+/g, '')}-${Math.random().toString(36).substr(2, 5)}`;
-    
+
     nodes.push({
       id,
       type: 'flip', // Use our custom component
@@ -81,13 +82,13 @@ const getLayout = (dataset) => {
 
   const allNodes = [];
   const allEdges = [];
-  
+
   // Layout independent trees side-by-side
   let currentXOffset = 0;
 
   dataset.forEach((treeRoot) => {
     const { nodes, edges } = getElementsFromTree(treeRoot);
-    
+
     const dagreGraph = new dagre.graphlib.Graph();
     dagreGraph.setDefaultEdgeLabel(() => ({}));
     dagreGraph.setGraph({ rankdir: 'TB', nodesep: 50, ranksep: 80 });
@@ -148,16 +149,16 @@ export default function App() {
 
   return (
     <div style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column' }}>
-      
+
       {/* HEADER / TABS */}
       <div style={headerStyles}>
-        <h2 style={{ margin: '0 20px 0 0', fontSize: '1.2rem', whiteSpace:'nowrap' }}>HCI Study Deck</h2>
-        
+        <h2 style={{ margin: '0 20px 0 0', fontSize: '1.2rem', whiteSpace: 'nowrap' }}>CloudNotes Study Deck</h2>
+
         <div style={scrollableTabContainer}>
           {TABS.map((tab) => (
-            <button 
+            <button
               key={tab.id}
-              style={activeTab === tab.id ? btnActive : btn} 
+              style={activeTab === tab.id ? btnActive : btn}
               onClick={() => setActiveTab(tab.id)}
             >
               {tab.label}
@@ -189,11 +190,11 @@ export default function App() {
 // --- STYLES ---
 
 const headerStyles = {
-  padding: '10px 20px', 
-  background: '#333', 
-  color: 'white', 
-  display: 'flex', 
-  gap: '10px', 
+  padding: '10px 20px',
+  background: '#333',
+  color: 'white',
+  display: 'flex',
+  gap: '10px',
   alignItems: 'center',
   boxShadow: '0 2px 5px rgba(0,0,0,0.2)',
   zIndex: 10,
